@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Новости — ТИР</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: #0b0b12;
+            color: #f1f1f4;
+            transition: background 0.3s, color 0.3s;
+        }
+        body.light-theme {
+            background: #f0f2f5;
+            color: #1a1a2e;
+        }
+        body.light-theme .navbar,
+        body.light-theme .footer,
+        body.light-theme .news-card {
+            background: #ffffff;
+            border-color: #d0d7de;
+        }
+        body.light-theme .nav-menu a {
+            color: #4a4a6a;
+        }
+        body.light-theme .nav-menu a:hover {
+            color: #e63946;
+        }
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: rgba(11, 11, 18, 0.95);
+            backdrop-filter: blur(12px);
+            height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 5%;
+            z-index: 1000;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .nav-logo {
+            font-size: 24px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #e63946, #f4a261);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-decoration: none;
+        }
+        .nav-menu {
+            display: flex;
+            gap: 20px;
+            list-style: none;
+        }
+        .nav-menu a {
+            color: #a0a0b0;
+            text-decoration: none;
+            font-size: 14px;
+            transition: 0.3s;
+        }
+        .nav-menu a:hover,
+        .nav-menu a.active {
+            color: #e63946;
+        }
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .theme-toggle {
+            background: none;
+            border: none;
+            font-size: 22px;
+            cursor: pointer;
+            padding: 5px 10px;
+            border-radius: 30px;
+            transition: 0.3s;
+            color: #e63946;
+        }
+        .theme-toggle:hover {
+            transform: rotate(15deg);
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 80px 20px;
+        }
+        .section-header {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+        .section-header h2 {
+            font-size: 36px;
+            font-weight: 800;
+        }
+        .section-header h2 span {
+            background: linear-gradient(135deg, #e63946, #f4a261);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .news-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+            margin: 30px 0;
+        }
+        .news-card {
+            background: #12121e;
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid #2a2a3a;
+            transition: 0.3s;
+            cursor: pointer;
+        }
+        .news-card:hover {
+            transform: translateY(-5px);
+            border-color: #e63946;
+        }
+        .news-card img {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+        }
+        .news-content {
+            padding: 15px;
+        }
+        .news-content h3 {
+            font-size: 18px;
+            margin-bottom: 8px;
+            color: #fff;
+        }
+        .news-content p {
+            font-size: 13px;
+            color: #a0a0b0;
+            line-height: 1.4;
+            margin-bottom: 10px;
+        }
+        .news-date {
+            font-size: 12px;
+            color: #e63946;
+            margin-bottom: 8px;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal.active {
+            display: flex;
+        }
+        .modal-content {
+            background: #12121e;
+            border-radius: 20px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            padding: 30px;
+            position: relative;
+            border: 1px solid #2a2a3a;
+        }
+        .modal-close {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 28px;
+            cursor: pointer;
+            color: #a0a0b0;
+        }
+        .modal-close:hover {
+            color: #e63946;
+        }
+        .modal-content img {
+            width: 100%;
+            border-radius: 12px;
+            margin: 15px 0;
+        }
+        .footer {
+            background: #12121e;
+            text-align: center;
+            padding: 40px;
+            border-top: 1px solid #2a2a3a;
+            color: #6a6a7a;
+            font-size: 14px;
+            margin-top: 60px;
+        }
+        .toast-container {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .toast {
+            padding: 12px 20px;
+            border-radius: 10px;
+            color: white;
+            font-weight: 600;
+            animation: slideIn 0.3s ease, fadeOut 0.3s ease 2.7s forwards;
+        }
+        .toast.success { background: #2ecc71; }
+        .toast.error { background: #e74c3c; }
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        @keyframes fadeOut {
+            to { opacity: 0; transform: translateX(100%); }
+        }
+        .hamburger {
+            display: none;
+            flex-direction: column;
+            gap: 5px;
+            cursor: pointer;
+        }
+        .hamburger span {
+            width: 24px;
+            height: 2px;
+            background: #fff;
+            transition: 0.3s;
+        }
+        @media (max-width: 900px) {
+            .nav-menu {
+                display: none;
+                position: absolute;
+                top: 70px;
+                left: 0;
+                right: 0;
+                background: rgba(11, 11, 18, 0.95);
+                flex-direction: column;
+                padding: 20px;
+                border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            }
+            .nav-menu.show { display: flex; }
+            .hamburger { display: flex; }
+            .news-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 600px) {
+            .news-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+    <style>
+    .nav-menu a { padding: 8px 10px !important; }
+    .nav-menu { gap: 4px !important; }
+    .nav-logo { font-size: 22px !important; }
+
+    /* ========== ЕДИНАЯ НАВИГАЦИЯ ДЛЯ ВСЕХ СТРАНИЦ ========== */
+.navbar {
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    flex-wrap: nowrap !important;
+}
+.nav-logo {
+    flex-shrink: 0 !important;
+}
+.nav-menu {
+    flex: 1 !important;
+    display: flex !important;
+    justify-content: center !important;
+    gap: 4px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+.nav-menu a {
+    padding: 8px 12px !important;
+    font-size: 14px !important;
+    white-space: nowrap !important;
+}
+.nav-actions {
+    display: flex !important;
+    align-items: center !important;
+    gap: 16px !important;
+    margin-left: auto !important;
+    flex-shrink: 0 !important;
+}
+.theme-switcher {
+    display: flex !important;
+    align-items: center !important;
+}
+.user-actions {
+    display: flex !important;
+    align-items: center !important;
+    gap: 12px !important;
+}
+/* Гамбургер-меню для мобильных */
+@media (max-width: 900px) {
+    .nav-menu {
+        display: none !important;
+        position: absolute !important;
+        top: 70px !important;
+        left: 0 !important;
+        right: 0 !important;
+        background: rgba(11, 11, 18, 0.95) !important;
+        backdrop-filter: blur(12px) !important;
+        flex-direction: column !important;
+        padding: 20px !important;
+        gap: 8px !important;
+        z-index: 1000 !important;
+    }
+    .nav-menu.show {
+        display: flex !important;
+    }
+    .hamburger {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 5px !important;
+        cursor: pointer !important;
+    }
+    .hamburger span {
+        width: 24px !important;
+        height: 2px !important;
+        background: #fff !important;
+        transition: 0.3s !important;
+    }
+    .navbar {
+        flex-wrap: wrap !important;
+    }
+}
+@media (min-width: 901px) {
+    .hamburger {
+        display: none !important;
+    }
+}
+</style>
+</head>
+<body>
+    <nav class="navbar">
+        <a href="index.html" class="nav-logo"><span>🎯</span> ТИР</a>
+        <ul class="nav-menu">
+            <li><a href="index.html">Главная</a></li>
+            <li><a href="about.html">О нас</a></li>
+            <li><a href="events.html">Мероприятия</a></li>
+            <li><a href="booking.html">Бронирование</a></li>
+            <li><a href="gallery.html">Галерея</a></li>
+            <li><a href="reviews.html">Отзывы</a></li>
+            <li><a href="news.html" class="active">Новости</a></li>
+            <li><a href="profile.html">Личный кабинет</a></li>
+        </ul>
+        <div class="nav-actions">
+            <div class="theme-switcher">
+                <button id="theme-toggle-btn" class="theme-toggle" onclick="toggleTheme()">☀️</button>
+            </div>
+            <div class="user-actions"></div>
+        </div>
+        <div class="hamburger"><span></span><span></span><span></span></div>
+    </nav>
+
+    <div class="container" style="padding-top: 100px;">
+        <div class="section-header">
+            <h2>Последние <span>новости</span></h2>
+            <p>Акции, события и обновления нашего тира</p>
+        </div>
+        <div class="news-grid" id="news-list">
+            <div style="text-align: center; padding: 40px;">Загрузка...</div>
+        </div>
+    </div>
+
+    <div id="newsModal" class="modal">
+        <div class="modal-content">
+            <span class="modal-close" onclick="closeModal()">&times;</span>
+            <div id="modalBody"></div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <p>© 2026 ТИР — Мультимедийный исторический парк «Россия — Моя история»</p>
+    </footer>
+    <div class="toast-container"></div>
+
+    <script>
+        let newsData = [];
+
+        function initTheme() {
+            const savedTheme = localStorage.getItem('theme');
+            if (savedTheme === 'light') document.body.classList.add('light-theme');
+            updateThemeIcon();
+        }
+        function toggleTheme() {
+            if (document.body.classList.contains('light-theme')) {
+                document.body.classList.remove('light-theme');
+                localStorage.setItem('theme', 'dark');
+            } else {
+                document.body.classList.add('light-theme');
+                localStorage.setItem('theme', 'light');
+            }
+            updateThemeIcon();
+        }
+        function updateThemeIcon() {
+            const btn = document.getElementById('theme-toggle-btn');
+            if (btn) {
+                btn.textContent = document.body.classList.contains('light-theme') ? '🌙' : '☀️';
+                btn.title = document.body.classList.contains('light-theme') ? 'Тёмная тема' : 'Светлая тема';
+            }
+        }
+        function showToast(message, type) {
+            let container = document.querySelector('.toast-container');
+            if (!container) {
+                container = document.createElement('div');
+                container.className = 'toast-container';
+                document.body.appendChild(container);
+            }
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.textContent = message;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+        async function loadNews() {
+            const container = document.getElementById('news-list');
+            try {
+                const response = await fetch('api/news.php');
+                const data = await response.json();
+                if (data.success && data.news && data.news.length > 0) {
+                    newsData = data.news;
+                    container.innerHTML = data.news.map((item, index) => `
+                        <div class="news-card" onclick="openNewsModal(${index})">
+                            <img src="assets/uploads/${item.image_path}" alt="${item.title}" onerror="this.src='https://placehold.co/800x500/1a1a2e/e63946?text=News'">
+                            <div class="news-content">
+                                <div class="news-date">📅 ${new Date(item.published_at).toLocaleDateString('ru-RU')}</div>
+                                <h3>${escapeHtml(item.title)}</h3>
+                                <p>${escapeHtml(item.content.substring(0, 150))}${item.content.length > 150 ? '...' : ''}</p>
+                            </div>
+                        </div>
+                    `).join('');
+                } else {
+                    container.innerHTML = '<div style="text-align: center; padding: 40px;">Новостей пока нет</div>';
+                }
+            } catch (error) {
+                console.error('Ошибка загрузки новостей:', error);
+                container.innerHTML = '<div style="text-align: center; padding: 40px; color: #e63946;">Ошибка загрузки новостей</div>';
+            }
+        }
+        function openNewsModal(index) {
+            const item = newsData[index];
+            const modalBody = document.getElementById('modalBody');
+            let extraHtml = '';
+            if (item.content.toLowerCase().includes('скидка')) {
+                const endDate = new Date();
+                endDate.setDate(endDate.getDate() + 14);
+                extraHtml = `<p style="color: #2ecc71; margin-top: 15px;">🎁 Акция действует до: ${endDate.toLocaleDateString('ru-RU')}</p>`;
+            }
+            modalBody.innerHTML = `
+                <h3>${escapeHtml(item.title)}</h3>
+                <div class="news-date" style="margin-bottom: 15px;">📅 ${new Date(item.published_at).toLocaleDateString('ru-RU')}</div>
+                <img src="assets/uploads/${item.image_path}" alt="${item.title}" onerror="this.src='https://placehold.co/800x500/1a1a2e/e63946?text=News'" style="width: 100%; border-radius: 12px; margin: 15px 0;">
+                <p style="line-height: 1.6; color: #a0a0b0;">${escapeHtml(item.content)}</p>
+                ${extraHtml}
+            `;
+            document.getElementById('newsModal').classList.add('active');
+        }
+        function closeModal() {
+            document.getElementById('newsModal').classList.remove('active');
+        }
+        function escapeHtml(str) {
+            if (!str) return '';
+            return str.replace(/[&<>]/g, function(m) {
+                if (m === '&') return '&amp;';
+                if (m === '<') return '&lt;';
+                if (m === '>') return '&gt;';
+                return m;
+            });
+        }
+        async function updateCartCount() {
+            try {
+                const response = await fetch('api/cart.php', { method: 'POST', body: 'action=get' });
+                const data = await response.json();
+                const cartCountEl = document.getElementById('cart-count');
+                if (cartCountEl && data.success && data.cart) {
+                    const total = data.cart.reduce((sum, item) => sum + item.quantity, 0);
+                    cartCountEl.textContent = total;
+                    cartCountEl.style.display = total > 0 ? 'inline-flex' : 'none';
+                }
+            } catch (error) { console.error(error); }
+        }
+        async function updateNavbar() {
+            try {
+                const response = await fetch('api/auth.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: 'action=check'
+                });
+                const data = await response.json();
+                const userActions = document.querySelector('.user-actions');
+                if (!userActions) return;
+                if (data.success && data.user) {
+                    let adminLink = '';
+                    if (data.user.role === 'admin' || data.user.role === 'moderator') {
+                        adminLink = '<a href="admin.html" style="display: block; padding: 8px; color: #a0a0b0; text-decoration: none;">⚙️ Админ-панель</a>';
+                    }
+                    userActions.innerHTML = `
+                        <a href="cart.html" style="color: #a0a0b0; text-decoration: none; margin-right: 15px; position: relative;">🛒<span id="cart-count" style="position: absolute; top: -8px; right: -12px; background: #e63946; color: white; font-size: 10px; width: 18px; height: 18px; border-radius: 50%; display: none; align-items: center; justify-content: center;">0</span></a>
+                        <div style="position: relative;">
+                            <span style="cursor: pointer; background: #e63946; padding: 8px 15px; border-radius: 8px; color: white;" onclick="toggleDropdown()">👤 ${data.user.username}</span>
+                            <div id="userDropdown" style="display: none; position: absolute; top: 40px; right: 0; background: #12121e; border: 1px solid #2a2a3a; border-radius: 8px; padding: 8px; min-width: 150px; z-index: 100;">
+                                <a href="profile.html" style="display: block; padding: 8px; color: #a0a0b0; text-decoration: none;">Личный кабинет</a>
+                                <a href="booking.html" style="display: block; padding: 8px; color: #a0a0b0; text-decoration: none;">Мои бронирования</a>
+                                ${adminLink}
+                                <hr style="margin: 5px 0; border-color: #2a2a3a;">
+                                <button onclick="logout()" style="width: 100%; padding: 8px; background: none; border: none; color: #e63946; text-align: left; cursor: pointer;">Выйти</button>
+                            </div>
+                        </div>
+                    `;
+                    updateCartCount();
+                } else {
+                    userActions.innerHTML = `
+                        <a href="login.html" style="padding: 8px 20px; border-radius: 8px; background: transparent; color: #a0a0b0; border: 1px solid #2a2a3a; text-decoration: none;">Войти</a>
+                        <a href="register.html" style="padding: 8px 20px; border-radius: 8px; background: linear-gradient(135deg, #e63946, #c1121f); color: white; text-decoration: none;">Регистрация</a>
+                    `;
+                }
+            } catch (error) { console.error(error); }
+        }
+        function toggleDropdown() {
+            const dropdown = document.getElementById('userDropdown');
+            if (dropdown) dropdown.style.display = dropdown.style.display === 'block' ? 'none' : 'block';
+        }
+        async function logout() {
+            await fetch('api/auth.php', { method: 'POST', body: 'action=logout' });
+            window.location.href = 'index.html';
+        }
+        document.addEventListener('click', function(event) {
+            if (!event.target.closest('div[style*="position:relative"]')) {
+                const dropdown = document.getElementById('userDropdown');
+                if (dropdown) dropdown.style.display = 'none';
+            }
+        });
+        initTheme();
+        loadNews();
+        updateNavbar();
+    </script>
+    <script src="assets/js/global.js"></script>
+</body>
+</html>

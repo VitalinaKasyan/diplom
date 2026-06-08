@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Личный кабинет — ТИР</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: #0b0b12;
+            color: #f1f1f4;
+            transition: background 0.3s, color 0.3s;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+        body.light-theme {
+            background: #f0f2f5;
+            color: #1a1a2e;
+        }
+        body.light-theme .navbar,
+        body.light-theme .footer,
+        body.light-theme .profile-card,
+        body.light-theme .bookings-list,
+        body.light-theme .user-reviews,
+        body.light-theme .auth-form {
+            background: #ffffff;
+            border-color: #d0d7de;
+        }
+        body.light-theme .nav-menu a {
+            color: #4a4a6a;
+        }
+        body.light-theme .nav-menu a:hover {
+            color: #e63946;
+        }
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: rgba(11, 11, 18, 0.95);
+            backdrop-filter: blur(12px);
+            height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 5%;
+            z-index: 1000;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .nav-logo {
+            font-size: 24px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #e63946, #f4a261);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-decoration: none;
+        }
+        .nav-menu {
+            display: flex;
+            gap: 20px;
+            list-style: none;
+        }
+        .nav-menu a {
+            color: #a0a0b0;
+            text-decoration: none;
+            font-size: 14px;
+            transition: 0.3s;
+        }
+        .nav-menu a:hover,
+        .nav-menu a.active {
+            color: #e63946;
+        }
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-left: auto;
+        }
+        .theme-toggle {
+            background: none;
+            border: none;
+            font-size: 22px;
+            cursor: pointer;
+            padding: 5px 10px;
+            border-radius: 30px;
+            transition: 0.3s;
+            color: #e63946;
+        }
+        .theme-toggle:hover {
+            transform: rotate(15deg);
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 80px 20px;
+            flex: 1;
+        }
+        .section-header {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+        .section-header h2 {
+            font-size: 36px;
+            font-weight: 800;
+        }
+        .section-header h2 span {
+            background: linear-gradient(135deg, #e63946, #f4a261);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .profile-grid {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 30px;
+        }
+        .profile-card {
+            background: #12121e;
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            border: 1px solid #2a2a3a;
+        }
+        .profile-avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #e63946, #c1121f);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            margin: 0 auto 20px;
+        }
+        .bookings-list {
+            background: #12121e;
+            border-radius: 20px;
+            padding: 30px;
+            border: 1px solid #2a2a3a;
+        }
+        .booking-item {
+            padding: 15px;
+            border-bottom: 1px solid #2a2a3a;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .booking-code {
+            background: #0a0a0f;
+            padding: 5px 10px;
+            border-radius: 8px;
+            font-family: monospace;
+        }
+        .status-active { color: #2ecc71; }
+        .status-cancelled { color: #e74c3c; }
+        .status-completed { color: #f39c12; }
+
+        /* Широкие формы входа и регистрации */
+        .auth-forms {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        .auth-form {
+            background: #12121e;
+            border-radius: 20px;
+            padding: 40px;
+            border: 1px solid #2a2a3a;
+            width: 100%;
+        }
+        .auth-form .input {
+            width: 100%;
+            padding: 14px 16px;
+            font-size: 15px;
+        }
+        .auth-form .btn {
+            width: 100%;
+            padding: 14px;
+            font-size: 16px;
+        }
+        @media (max-width: 800px) {
+            .auth-forms {
+                grid-template-columns: 1fr;
+                gap: 30px;
+            }
+        }
+
+        .user-reviews {
+            margin-top: 30px;
+            background: #12121e;
+            border-radius: 20px;
+            padding: 30px;
+            border: 1px solid #2a2a3a;
+        }
+        .user-review-item {
+            padding: 15px;
+            border-bottom: 1px solid #2a2a3a;
+        }
+        .user-review-stars {
+            color: #f4a261;
+        }
+        .input {
+            width: 100%;
+            padding: 12px 16px;
+            background: #1a1a2e;
+            border: 1px solid #2a2a3a;
+            border-radius: 10px;
+            color: #fff;
+            font-size: 14px;
+        }
+        .btn {
+            display: inline-block;
+            padding: 12px 28px;
+            border-radius: 10px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: 0.3s;
+            cursor: pointer;
+            border: none;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #e63946, #c1121f);
+            color: white;
+        }
+        .btn-outline {
+            background: transparent;
+            color: #fff;
+            border: 2px solid #2a2a3a;
+        }
+        .btn-sm {
+            padding: 5px 12px;
+            font-size: 12px;
+            background: linear-gradient(135deg, #e63946, #c1121f);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        .btn-danger {
+            background: rgba(231, 76, 60, 0.15);
+            color: #e74c3c;
+            border: 1px solid rgba(231, 76, 60, 0.3);
+        }
+
+        /* Футер */
+        .footer {
+            background: #12121e;
+            padding: 40px 20px;
+            border-top: 1px solid #2a2a3a;
+            margin-top: 60px;
+        }
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 30px;
+        }
+        .footer-col h4 {
+            color: #e63946;
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+        .footer-col p {
+            color: #a0a0b0;
+            line-height: 1.8;
+        }
+        .footer-bottom {
+            max-width: 1200px;
+            margin: 20px auto 0;
+            padding-top: 20px;
+            border-top: 1px solid #2a2a3a;
+            text-align: center;
+            color: #6a6a7a;
+            font-size: 14px;
+        }
+
+        .toast-container {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .toast {
+            padding: 12px 20px;
+            border-radius: 10px;
+            color: white;
+            font-weight: 600;
+            animation: slideIn 0.3s ease, fadeOut 0.3s ease 2.7s forwards;
+        }
+        .toast.success { background: #2ecc71; }
+        .toast.error { background: #e74c3c; }
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        @keyframes fadeOut {
+            to { opacity: 0; transform: translateX(100%); }
+        }
+
+        .hamburger {
+            display: none;
+            flex-direction: column;
+            gap: 5px;
+            cursor: pointer;
+        }
+        .hamburger span {
+            width: 24px;
+            height: 2px;
+            background: #fff;
+            transition: 0.3s;
+        }
+
+        /* Адаптив */
+        @media (max-width: 900px) {
+            .nav-menu {
+                display: none;
+                position: absolute;
+                top: 70px;
+                left: 0;
+                right: 0;
+                background: rgba(11, 11, 18, 0.95);
+                flex-direction: column;
+                padding: 20px;
+                border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            }
+            .nav-menu.show { display: flex; }
+            .hamburger { display: flex; }
+            .profile-grid { grid-template-columns: 1fr; }
+            .footer-content { flex-direction: column; text-align: center; }
+        }
+
+        /* ========== ЕДИНАЯ НАВИГАЦИЯ (приоритетные стили) ========== */
+        .navbar {
+            display: flex !important;
+            justify-content: space-between !important;
+            align-items: center !important;
+            flex-wrap: nowrap !important;
+        }
+        .nav-logo {
+            flex-shrink: 0 !important;
+        }
+        .nav-menu {
+            flex: 1 !important;
+            display: flex !important;
+            justify-content: center !important;
+            gap: 4px !important;
+            margin: 0 !important;
+            padding: 0 !important;
+        }
+        .nav-menu a {
+            padding: 8px 12px !important;
+            font-size: 14px !important;
+            white-space: nowrap !important;
+        }
+        .nav-actions {
+            display: flex !important;
+            align-items: center !important;
+            gap: 16px !important;
+            margin-left: auto !important;
+            flex-shrink: 0 !important;
+        }
+        .theme-switcher {
+            display: flex !important;
+            align-items: center !important;
+        }
+        .user-actions {
+            display: flex !important;
+            align-items: center !important;
+            gap: 12px !important;
+        }
+        @media (max-width: 900px) {
+            .nav-menu {
+                display: none !important;
+                position: absolute !important;
+                top: 70px !important;
+                left: 0 !important;
+                right: 0 !important;
+                background: rgba(11, 11, 18, 0.95) !important;
+                backdrop-filter: blur(12px) !important;
+                flex-direction: column !important;
+                padding: 20px !important;
+                gap: 8px !important;
+                z-index: 1000 !important;
+            }
+            .nav-menu.show {
+                display: flex !important;
+            }
+            .hamburger {
+                display: flex !important;
+                flex-direction: column !important;
+                gap: 5px !important;
+                cursor: pointer !important;
+            }
+            .hamburger span {
+                width: 24px !important;
+                height: 2px !important;
+                background: #fff !important;
+                transition: 0.3s !important;
+            }
+            .navbar {
+                flex-wrap: wrap !important;
+            }
+        }
+        @media (min-width: 901px) {
+            .hamburger {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <a href="index.html" class="nav-logo"><span>🎯</span> ТИР</a>
+        <ul class="nav-menu">
+            <li><a href="index.html">Главная</a></li>
+            <li><a href="about.html">О нас</a></li>
+            <li><a href="events.html">Мероприятия</a></li>
+            <li><a href="booking.html">Бронирование</a></li>
+            <li><a href="gallery.html">Галерея</a></li>
+            <li><a href="reviews.html">Отзывы</a></li>
+            <li><a href="news.html">Новости</a></li>
+            <li><a href="profile.html" class="active">Личный кабинет</a></li>
+        </ul>
+        <div class="nav-actions">
+            <div class="theme-switcher">
+                <button id="theme-toggle-btn" class="theme-toggle" onclick="toggleTheme()">☀️</button>
+            </div>
+            <div class="user-actions"></div>
+        </div>
+        <div class="hamburger"><span></span><span></span><span></span></div>
+    </nav>
+
+    <div class="container" style="padding-top: 100px;">
+        <div class="section-header">
+            <h2>Личный <span>кабинет</span></h2>
+            <p>Управляйте своими бронированиями и данными</p>
+        </div>
+
+        <div id="notAuth" style="display: block;">
+    <div class="auth-forms">
+        <div class="auth-form">
+            <h3>🔐 Вход в аккаунт</h3>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="login_email" class="input" required placeholder="admin@tir.ru">
+                </div>
+                <div class="form-group">
+                    <label>Пароль</label>
+                    <input type="password" id="login_password" class="input" required placeholder="123456">
+                </div>
+                <button type="submit" class="btn btn-primary">Войти</button>
+            </form>
+        </div>
+        <div class="auth-form">
+            <h3>📝 Регистрация</h3>
+            <form id="registerForm">
+                <div class="form-group">
+                    <label>Имя пользователя</label>
+                    <input type="text" id="reg_username" class="input" required minlength="3">
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="reg_email" class="input" required>
+                </div>
+                <div class="form-group">
+                    <label>Телефон</label>
+                    <input type="tel" id="reg_phone" class="input" placeholder="+7 (999) 123-45-67">
+                </div>
+                <div class="form-group">
+                    <label>Пароль</label>
+                    <input type="password" id="reg_password" class="input" required minlength="6">
+                </div>
+                <button type="submit" class="btn btn-primary">Зарегистрироваться</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+        <div id="profileContent" style="display: none;">
+            <div class="profile-grid">
+                <div class="profile-card">
+                    <div class="profile-avatar" id="userAvatar">👤</div>
+                    <h2 id="userName"></h2>
+                    <p id="userEmail" style="color: #a0a0b0;"></p>
+                    <p id="userPhone" style="color: #a0a0b0;"></p>
+                    <button class="btn btn-outline" id="logoutProfileBtn" onclick="logoutFromProfile()">🚪 Выйти из аккаунта</button>
+                </div>
+                <div class="bookings-list">
+                    <h3>📅 Мои бронирования</h3>
+                    <div id="my-bookings-list">Загрузка...</div>
+                </div>
+            </div>
+            <div class="user-reviews">
+                <h3>✍️ Мои отзывы</h3>
+                <div id="my-reviews-list">Загрузка...</div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-col">
+                <h4>ТИР</h4>
+                <p>Интерактивный тир нового поколения<br>Лазерные технологии, полная безопасность</p>
+            </div>
+            <div class="footer-col">
+                <h4>Контакты</h4>
+                <p>📞 +7 (999) 123-45-67</p>
+                <p>✉️ info@tir.ru</p>
+                <p>📍 г. Тверь, ул. Набережная р. Лазури, д.9</p>
+            </div>
+            <div class="footer-col">
+                <h4>Режим работы</h4>
+                <p>Ежедневно: 10:00 – 22:00</p>
+                <p>Без выходных</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>© 2026 ТИР — Мультимедийный исторический парк «Россия — Моя история»</p>
+        </div>
+    </footer>
+    <div class="toast-container"></div>
+
+    <script>
+        // ---- Функции темы ----
+        function initTheme() {
+            const savedTheme = localStorage.getItem('theme');
+            if (savedTheme === 'light') document.body.classList.add('light-theme');
+            updateThemeIcon();
+        }
+        function toggleTheme() {
+            if (document.body.classList.contains('light-theme')) {
+                document.body.classList.remove('light-theme');
+                localStorage.setItem('theme', 'dark');
+            } else {
+                document.body.classList.add('light-theme');
+                localStorage.setItem('theme', 'light');
+            }
+            updateThemeIcon();
+        }
+        function updateThemeIcon() {
+            const btn = document.getElementById('theme-toggle-btn');
+            if (btn) {
+                btn.textContent = document.body.classList.contains('light-theme') ? '🌙' : '☀️';
+                btn.title = document.body.classList.contains('light-theme') ? 'Тёмная тема' : 'Светлая тема';
+            }
+        }
+
+        function showToast(message, type) {
+            let container = document.querySelector('.toast-container');
+            if (!container) {
+                container = document.createElement('div');
+                container.className = 'toast-container';
+                document.body.appendChild(container);
+            }
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.innerHTML = `<span>${type === 'success' ? '✓' : (type === 'error' ? '✕' : '⚠')}</span> ${message}`;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        // ---- Навбар и корзина ----
+        async function updateCartCount() {
+            try {
+                const res = await fetch('api/cart.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: 'action=get'
+                });
+                const data = await res.json();
+                const el = document.getElementById('cart-count');
+                if (el && data.success && data.cart) {
+                    const total = data.cart.reduce((s, i) => s + i.quantity, 0);
+                    el.textContent = total;
+                    el.style.display = total > 0 ? 'inline-flex' : 'none';
+                }
+            } catch(e) {}
+        }
+
+        async function updateNavbar() {
+            try {
+                const response = await fetch('api/auth.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: 'action=check&_=' + Date.now()
+                });
+                const data = await response.json();
+                const userActions = document.querySelector('.user-actions');
+                if (!userActions) return;
+                if (data.success && data.user) {
+                    let adminLink = '';
+                    if (data.user.role === 'admin' || data.user.role === 'moderator') {
+                        adminLink = '<a href="admin.html" style="display: block; padding: 8px; color: #a0a0b0; text-decoration: none;">⚙️ Админ-панель</a>';
+                    }
+                    userActions.innerHTML = `
+                        <a href="cart.html" style="color: #a0a0b0; text-decoration: none; margin-right: 15px; position: relative;">🛒<span id="cart-count" style="position: absolute; top: -8px; right: -12px; background: #e63946; color: white; font-size: 10px; width: 18px; height: 18px; border-radius: 50%; display: none; align-items: center; justify-content: center;">0</span></a>
+                        <div style="position: relative;">
+                            <span style="cursor: pointer; background: #e63946; padding: 8px 15px; border-radius: 8px; color: white;" onclick="toggleDropdown()">👤 ${data.user.username}</span>
+                            <div id="userDropdown" style="display: none; position: absolute; top: 40px; right: 0; background: #12121e; border: 1px solid #2a2a3a; border-radius: 8px; padding: 8px; min-width: 150px; z-index: 100;">
+                                <a href="profile.html" style="display: block; padding: 8px; color: #a0a0b0; text-decoration: none;">Личный кабинет</a>
+                                <a href="booking.html" style="display: block; padding: 8px; color: #a0a0b0; text-decoration: none;">Мои бронирования</a>
+                                ${adminLink}
+                                <hr style="margin: 5px 0; border-color: #2a2a3a;">
+                                <button onclick="logoutFromHeader()" style="width: 100%; padding: 8px; background: none; border: none; color: #e63946; text-align: left; cursor: pointer;">Выйти</button>
+                            </div>
+                        </div>
+                    `;
+                    updateCartCount();
+                } else {
+                    userActions.innerHTML = `
+                        <a href="login.html" style="padding: 8px 20px; border-radius: 8px; background: transparent; color: #a0a0b0; border: 1px solid #2a2a3a; text-decoration: none;">Войти</a>
+                        <a href="register.html" style="padding: 8px 20px; border-radius: 8px; background: linear-gradient(135deg, #e63946, #c1121f); color: white; text-decoration: none;">Регистрация</a>
+                    `;
+                }
+            } catch (error) { console.error(error); }
+        }
+
+        function toggleDropdown() {
+            const d = document.getElementById('userDropdown');
+            if (d) d.style.display = d.style.display === 'block' ? 'none' : 'block';
+        }
+
+        // ---- Выход из аккаунта ----
+        async function logoutFromHeader() {
+            try {
+                const response = await fetch('api/auth.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: 'action=logout'
+                });
+                const data = await response.json();
+                if (data.success) {
+                    showToast('Вы вышли из аккаунта', 'success');
+                    window.location.href = 'profile.html';
+                }
+            } catch (e) { console.error(e); }
+        }
+
+        async function logoutFromProfile() {
+            try {
+                const response = await fetch('api/auth.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: 'action=logout'
+                });
+                const data = await response.json();
+                if (data.success) {
+                    showToast('Вы вышли из аккаунта', 'success');
+                    window.location.href = 'index.html';
+                }
+            } catch (e) { console.error(e); }
+        }
+
+        // ---- Проверка авторизации и загрузка данных ----
+        async function checkAuthAndLoad() {
+            try {
+                const response = await fetch('api/auth.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: 'action=check'
+                });
+                const data = await response.json();
+                if (data.success && data.user) {
+                    document.getElementById('notAuth').style.display = 'none';
+                    document.getElementById('profileContent').style.display = 'block';
+                    loadUserData();
+                    loadUserBookings();
+                    loadUserReviews();
+                } else {
+                    document.getElementById('notAuth').style.display = 'block';
+                    document.getElementById('profileContent').style.display = 'none';
+                }
+            } catch (error) {
+                console.error('Ошибка проверки авторизации:', error);
+                document.getElementById('notAuth').style.display = 'block';
+                document.getElementById('profileContent').style.display = 'none';
+            }
+        }
+
+        async function loadUserData() {
+            try {
+                const response = await fetch('api/profile.php', { method: 'POST', body: 'action=get' });
+                const data = await response.json();
+                if (data.success && data.user) {
+                    document.getElementById('userName').textContent = data.user.username;
+                    document.getElementById('userEmail').textContent = data.user.email;
+                    document.getElementById('userPhone').textContent = data.user.phone || 'Телефон не указан';
+                    document.getElementById('userAvatar').textContent = data.user.username.charAt(0).toUpperCase();
+                }
+            } catch (error) { console.error(error); }
+        }
+
+        // ГЛАВНАЯ ФУНКЦИЯ ЗАГРУЗКИ БРОНИРОВАНИЙ
+        async function loadUserBookings() {
+            const container = document.getElementById('my-bookings-list');
+            container.innerHTML = '<div style="text-align: center; padding: 40px;">Загрузка...</div>';
+            try {
+                const response = await fetch('api/bookings.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: 'action=my_bookings'
+                });
+                const data = await response.json();
+                console.log('Бронирования:', data);
+                if (data.success && data.bookings && data.bookings.length > 0) {
+                    container.innerHTML = data.bookings.map(booking => {
+                        let statusClass = '';
+                        let statusText = '';
+                        if (booking.status === 'active') { statusClass = 'status-active'; statusText = 'Активно'; }
+                        else if (booking.status === 'cancelled') { statusClass = 'status-cancelled'; statusText = 'Отменено'; }
+                        else if (booking.status === 'completed') { statusClass = 'status-completed'; statusText = 'Завершено'; }
+                        else { statusText = booking.status; }
+                        return `
+                            <div class="booking-item">
+                                <div><strong>📅 ${new Date(booking.event_date).toLocaleDateString('ru-RU')}</strong><br><span style="font-size:13px;">⏰ ${booking.event_time || ''}</span></div>
+                                <div><span class="booking-code">🎫 ${booking.booking_code}</span></div>
+                                <div><span class="${statusClass}">${statusText}</span></div>
+                                <div>${booking.status === 'active' ? `<button class="btn-sm btn-danger" onclick="cancelBooking(${booking.id})">Отменить</button>` : ''}</div>
+                            </div>
+                        `;
+                    }).join('');
+                } else {
+                    container.innerHTML = `<div style="text-align: center; padding: 40px;"><p>📭 У вас пока нет бронирований</p><a href="booking.html" class="btn btn-primary" style="margin-top: 15px;">🎯 Перейти к бронированию</a></div>`;
+                }
+            } catch (error) {
+                console.error('Ошибка загрузки бронирований:', error);
+                container.innerHTML = '<div style="text-align: center; padding: 40px; color: #e63946;">Ошибка загрузки бронирований</div>';
+            }
+        }
+
+        async function loadUserReviews() {
+            const container = document.getElementById('my-reviews-list');
+            container.innerHTML = '<div style="text-align: center; padding: 40px;">Загрузка...</div>';
+            try {
+                const response = await fetch('api/reviews.php?action=get_user_reviews');
+                const data = await response.json();
+                if (data.success && data.reviews && data.reviews.length > 0) {
+                    container.innerHTML = data.reviews.map(review => {
+                        let statusText = review.status === 'approved' ? '✅ Опубликован' : (review.status === 'pending' ? '⏳ На модерации' : '❌ Отклонён');
+                        return `
+                            <div class="user-review-item">
+                                <div class="user-review-stars">${'★'.repeat(review.rating)}${'☆'.repeat(5 - review.rating)}</div>
+                                <p style="color: #a0a0b0;">${escapeHtml(review.comment)}</p>
+                                <p style="font-size: 12px; margin-top: 5px;">📅 ${new Date(review.created_at).toLocaleDateString('ru-RU')} | ${statusText}</p>
+                            </div>
+                        `;
+                    }).join('');
+                } else {
+                    container.innerHTML = `<div style="text-align: center; padding: 40px;"><p>✍️ Вы пока не оставили ни одного отзыва</p><a href="reviews.html" class="btn btn-primary" style="margin-top: 15px;">⭐ Оставить отзыв</a></div>`;
+                }
+            } catch (error) { container.innerHTML = '<div style="text-align: center; padding: 40px; color: #e63946;">Ошибка загрузки отзывов</div>'; }
+        }
+
+        async function cancelBooking(bookingId) {
+            if (!confirm('Отменить бронирование?')) return;
+            try {
+                const response = await fetch('api/bookings.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: `action=cancel&booking_id=${bookingId}`
+                });
+                const data = await response.json();
+                showToast(data.message, data.success ? 'success' : 'error');
+                if (data.success) loadUserBookings();
+            } catch (error) { showToast('Ошибка отмены', 'error'); }
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return str.replace(/[&<>]/g, m => m === '&' ? '&amp;' : (m === '<' ? '&lt;' : '&gt;'));
+        }
+
+        // ---- Формы входа и регистрации ----
+        document.getElementById('loginForm')?.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('login_email').value;
+            const password = document.getElementById('login_password').value;
+            try {
+                const response = await fetch('api/auth.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: `action=login&email=${encodeURIComponent(email)}&password=${encodeURIComponent(password)}`
+                });
+                const data = await response.json();
+                showToast(data.message, data.success ? 'success' : 'error');
+                if (data.success) setTimeout(() => window.location.reload(), 1000);
+            } catch (error) { showToast('Ошибка сервера', 'error'); }
+        });
+
+        document.getElementById('registerForm')?.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const username = document.getElementById('reg_username').value;
+            const email = document.getElementById('reg_email').value;
+            const phone = document.getElementById('reg_phone').value;
+            const password = document.getElementById('reg_password').value;
+            if (username.length < 3) { showToast('Имя пользователя не менее 3 символов', 'error'); return; }
+            if (password.length < 6) { showToast('Пароль не менее 6 символов', 'error'); return; }
+            try {
+                const response = await fetch('api/auth.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: `action=register&username=${encodeURIComponent(username)}&email=${encodeURIComponent(email)}&phone=${encodeURIComponent(phone)}&password=${encodeURIComponent(password)}`
+                });
+                const data = await response.json();
+                showToast(data.message, data.success ? 'success' : 'error');
+                if (data.success) setTimeout(() => window.location.reload(), 1500);
+            } catch (error) { showToast('Ошибка сервера', 'error'); }
+        });
+
+        document.addEventListener('click', function(e) {
+            if (!e.target.closest('div[style*="position:relative"]')) {
+                const d = document.getElementById('userDropdown');
+                if (d) d.style.display = 'none';
+            }
+        });
+
+        // Инициализация
+        initTheme();
+        checkAuthAndLoad();
+        updateNavbar();
+    </script>
+    <script src="assets/js/global.js"></script>
+</body>
+</html>
